@@ -1,8 +1,8 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Monk.Coupons.Api.Application.Services;
+using Monk.Coupons.Api.Application.Strategies;
 using Monk.Coupons.Api.Domain.Interfaces;
 using Monk.Coupons.Api.Infrastructure.Persistence;
 using Monk.Coupons.Api.Infrastructure.Repositories;
@@ -35,6 +35,10 @@ builder.Services.AddDbContext<CouponsDbContext>(options =>
 
 builder.Services.AddScoped<ICouponRepository, CouponRepository>();
 builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<ICouponStrategy, CartWiseCouponStrategy>();
+builder.Services.AddScoped<ICouponStrategyResolver, CouponStrategyResolver>();
+builder.Services.AddScoped<CouponEvaluationService>();
+builder.Services.AddScoped<ApplyCouponService>();
 
 var app = builder.Build();
 
