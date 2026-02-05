@@ -36,6 +36,8 @@ builder.Services.AddDbContext<CouponsDbContext>(options =>
 builder.Services.AddScoped<ICouponRepository, CouponRepository>();
 builder.Services.AddScoped<ICouponService, CouponService>();
 builder.Services.AddScoped<ICouponStrategy, CartWiseCouponStrategy>();
+builder.Services.AddScoped<ICouponStrategy, ProductWiseCouponStrategy>();
+builder.Services.AddScoped<ICouponStrategy, BxGyCouponStrategy>();
 builder.Services.AddScoped<ICouponStrategyResolver, CouponStrategyResolver>();
 builder.Services.AddScoped<CouponEvaluationService>();
 builder.Services.AddScoped<ApplyCouponService>();
