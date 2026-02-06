@@ -1,30 +1,24 @@
 using System.Text.Json;
+using Monk.Coupons.Api.Application.Strategies.Base;
+using Monk.Coupons.Api.Application.Strategies.Context;
 using Monk.Coupons.Api.Application.Strategies.Models;
 using Monk.Coupons.Api.Domain.Entities;
 using Monk.Coupons.Api.Domain.Enums;
 
 namespace Monk.Coupons.Api.Application.Strategies;
 
-public sealed class BxGyCouponStrategy : ICouponStrategy
+public sealed class BxGyCouponStrategy : CouponStrategyBase<BxGyCouponDetails>
 {
-    public CouponType SupportedType => CouponType.BxGy;
+    public override CouponType SupportedType => CouponType.BxGy;
 
-    public bool IsApplicable(Cart cart, Coupon coupon)
+    protected override bool IsApplicable(CouponContext<BxGyCouponDetails> context)
     {
-        var details = DeserializeDetails(coupon.DetailsJson);
-
-        var totalBuyCount = details.BuyProducts.Sum(bp =>
-            Math.Min(cart.Items.Where(i => i.ProductId == bp.ProductId).Sum(i => i.Quantity),
-                bp.Quantity * details.RepetitionLimit));
-
-        return totalBuyCount >= details.BuyProducts.Sum(bp => bp.Quantity);
+        return CalculateApplicableTimes(context) > 0;
     }
 
-    public DiscountResult CalculateDiscount(Cart cart, Coupon coupon)
+    protected override DiscountResult CalculateDiscount(CouponContext<BxGyCouponDetails> context)
     {
-        var details = DeserializeDetails(coupon.DetailsJson);
-
-        var applicableTimes = CalculateApplicableTimes(cart, details);
+        var applicableTimes = CalculateApplicableTimes(context);
         if (applicableTimes <= 0)
         {
             return new DiscountResult
@@ -34,37 +28,44 @@ public sealed class BxGyCouponStrategy : ICouponStrategy
             };
         }
 
-        var freeItems = GetFreeItems(cart, details, applicableTimes);
+        var freeItems = GetFreeItems(context, applicableTimes);
         var totalDiscount = freeItems.Sum(i => i.Price);
         return new DiscountResult
         {
-            IsApplicable = true,
+            IsApplicable = totalDiscount > 0,
             TotalDiscount = totalDiscount
         };
     }
 
-    public Cart Apply(Cart cart, Coupon coupon)
+    protected override Cart Apply(CouponContext<BxGyCouponDetails> context)
     {
-        var details = DeserializeDetails(coupon.DetailsJson);
-        var applicableTimes = CalculateApplicableTimes(cart, details);
+        var applicableTimes = CalculateApplicableTimes(context);
 
         if (applicableTimes <= 0)
-            return cart;
+            return context.Cart;
 
-        var freeItems = GetFreeItems(cart, details, applicableTimes);
+        var freeItems = GetFreeItems(context, applicableTimes);
 
         foreach (var item in freeItems)
             item.TotalDiscount += item.Price;
 
-        return cart;
+        return context.Cart;
+    }
+
+    protected override BxGyCouponDetails Deserialize(string json)
+    {
+        return JsonSerializer.Deserialize<BxGyCouponDetails>(json)
+               ?? throw new InvalidOperationException("Invalid BxGy coupon details.");
     }
 
     //---------------helpers---------------
-    private static int CalculateApplicableTimes(Cart cart, BxGyCouponDetails details)
+    private static int CalculateApplicableTimes(CouponContext<BxGyCouponDetails> context)
     {
-        var buyCounts = details.BuyProducts.Select(bp =>
+        var details = context.Details;
+
+        var buyCounts = context.Details.BuyProducts.Select(bp =>
         {
-            var cartQty = cart.Items.Where(i => i.ProductId == bp.ProductId).Sum(i => i.Quantity);
+            var cartQty = context.Cart.Items.Where(i => i.ProductId == bp.ProductId).Sum(i => i.Quantity);
             return cartQty / bp.Quantity;
         });
 
@@ -72,20 +73,14 @@ public sealed class BxGyCouponStrategy : ICouponStrategy
         return Math.Min(maxTimes, details.RepetitionLimit);
     }
 
-    private static List<CartItem> GetFreeItems(Cart cart, BxGyCouponDetails details, int applicableTimes)
+    private static List<CartItem> GetFreeItems(CouponContext<BxGyCouponDetails> context, int applicableTimes)
     {
-        var eligibleItems = cart.Items
-            .Where(i => details.GetProducts.Any(gp => gp.ProductId == i.ProductId))
+        var eligibleItems = context.Cart.Items
+            .Where(i => context.Details.GetProducts.Any(gp => gp.ProductId == i.ProductId))
             .SelectMany(i => Enumerable.Repeat(i, i.Quantity))
             .OrderBy(i => i.Price)
             .ToList();
-        var freeCount = details.GetProducts.Sum(gp => gp.Quantity) * applicableTimes;
+        var freeCount = context.Details.GetProducts.Sum(gp => gp.Quantity) * applicableTimes;
         return eligibleItems.Take(freeCount).ToList();
-    }
-
-    private static BxGyCouponDetails DeserializeDetails(string json)
-    {
-        return JsonSerializer.Deserialize<BxGyCouponDetails>(json)
-               ?? throw new InvalidOperationException("Invalid BxGy coupon details.");
     }
 }

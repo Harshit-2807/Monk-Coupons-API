@@ -24,11 +24,25 @@ public sealed class CouponEvaluationService(
 
         var coupons = await couponRepository.GetAllAsync(cancellationToken);
 
-        return (from coupon in coupons.Where(c => c.IsActive)
-            let strategy = strategyResolver.Resolve(coupon.Type)
-            let discountResult = strategy.CalculateDiscount(cart, coupon)
-            where discountResult.IsApplicable && discountResult.TotalDiscount > 0
-            select new ApplicableCouponResponse
-                { CouponId = coupon.Id, Type = coupon.Type, Discount = discountResult.TotalDiscount }).ToList();
+        var results = new List<ApplicableCouponResponse>();
+
+        foreach (var coupon in coupons.Where(c => c.IsActive))
+        {
+            var strategy = strategyResolver.Resolve(coupon.Type);
+            var context = strategy.PrepareContext(cart, coupon);
+
+            var discountResult = strategy.CalculateDiscount(context);
+            if (!discountResult.IsApplicable || discountResult.TotalDiscount <= 0)
+                continue;
+
+            results.Add(new ApplicableCouponResponse
+            {
+                CouponId = coupon.Id,
+                Type = coupon.Type,
+                Discount = discountResult.TotalDiscount
+            });
+        }
+
+        return results;
     }
 }

@@ -25,9 +25,13 @@ public sealed class ApplyCouponService(ICouponRepository couponRepository, ICoup
             }).ToList()
         };
         var strategy = strategyResolver.Resolve(coupon.Type);
-        if (!strategy.IsApplicable(cart, coupon))
+        var context = strategy.PrepareContext(cart, coupon);
+
+        var discountResult = strategy.CalculateDiscount(context);
+        if (!discountResult.IsApplicable || discountResult.TotalDiscount <= 0)
             throw new InvalidOperationException("Coupon is not applicable to the cart");
-        var updatedCart = strategy.Apply(cart, coupon);
+
+        var updatedCart = strategy.Apply(context);
         var totalPrice = updatedCart.Items.Sum(item => item.Price * item.Quantity);
         var totalDiscount = updatedCart.Items.Sum(item => item.TotalDiscount);
 
