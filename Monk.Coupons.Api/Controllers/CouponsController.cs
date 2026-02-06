@@ -37,4 +37,18 @@ public sealed class CouponsController(ICouponService couponService) : Controller
         var coupon = await couponService.GetByIdAsync(id, cancellationToken);
         return coupon is null ? NotFound() : Ok(coupon);
     }
+    
+    [HttpPut("{id:guid}")]
+    public async Task<ActionResult> Update(Guid id, [FromBody] UpdateCouponRequest request, CancellationToken cancellationToken)
+    {
+        await couponService.UpdateAsync(id, request, cancellationToken);
+        return Ok();
+    }
+    
+    [HttpDelete("{id:guid}")]
+    public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
+    {
+        await couponService.DeactivateAsync(id, cancellationToken);
+        return NoContent();
+    }
 }

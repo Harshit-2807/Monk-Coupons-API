@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Monk.Coupons.Api.Application.Serialization;
 using Monk.Coupons.Api.Application.Strategies.Base;
 using Monk.Coupons.Api.Application.Strategies.Context;
 using Monk.Coupons.Api.Application.Strategies.Models;
@@ -54,8 +55,7 @@ public sealed class BxGyCouponStrategy : CouponStrategyBase<BxGyCouponDetails>
 
     protected override BxGyCouponDetails Deserialize(string json)
     {
-        return JsonSerializer.Deserialize<BxGyCouponDetails>(json)
-               ?? throw new InvalidOperationException("Invalid BxGy coupon details.");
+        return CouponDetailsDeserializer.Deserialize<BxGyCouponDetails>(json, "Invalid BxGy coupon details.");
     }
 
     //---------------helpers---------------

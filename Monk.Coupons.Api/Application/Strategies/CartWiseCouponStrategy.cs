@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Monk.Coupons.Api.Application.Serialization;
 using Monk.Coupons.Api.Application.Strategies.Base;
 using Monk.Coupons.Api.Application.Strategies.Context;
 using Monk.Coupons.Api.Application.Strategies.Models;
@@ -43,23 +44,22 @@ public sealed class CartWiseCouponStrategy : CouponStrategyBase<CartWiseCouponDe
     protected override Cart Apply(CouponContext<CartWiseCouponDetails> context)
     {
         var cartTotal = context.Cart.Items.Sum(item => item.Price * item.Quantity);
-        
-        if(cartTotal < context.Details.Threshold)
+
+        if (cartTotal < context.Details.Threshold)
             return context.Cart;
-        
+
         var totalDiscount = CalculateRawDiscount(context.Details, cartTotal);
         var ratio = totalDiscount / cartTotal;
-        
-        foreach(var item in context.Cart.Items)
+
+        foreach (var item in context.Cart.Items)
             item.TotalDiscount = Math.Round(item.Price * item.Quantity * ratio, 2);
-        
+
         return context.Cart;
     }
 
     protected override CartWiseCouponDetails Deserialize(string json)
     {
-        return JsonSerializer.Deserialize<CartWiseCouponDetails>(json)
-               ?? throw new InvalidOperationException("Invalid cart-wise coupon details.");
+        return CouponDetailsDeserializer.Deserialize<CartWiseCouponDetails>(json, "Invalid cart-wise coupon details.");
     }
 
     private static decimal CalculateRawDiscount(CartWiseCouponDetails details, decimal cartTotal)

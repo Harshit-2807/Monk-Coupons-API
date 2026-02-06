@@ -26,4 +26,10 @@ public sealed class CouponRepository(CouponsDbContext dbContext) : ICouponReposi
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
     }
+    
+    public async Task UpdateAsync(Coupon coupon, CancellationToken cancellationToken = default)
+    {
+        dbContext.Coupons.Update(coupon);
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
 }

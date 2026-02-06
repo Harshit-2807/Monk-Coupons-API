@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Monk.Coupons.Api.Application.Serialization;
 using Monk.Coupons.Api.Application.Strategies.Base;
 using Monk.Coupons.Api.Application.Strategies.Context;
 using Monk.Coupons.Api.Application.Strategies.Models;
@@ -55,8 +56,7 @@ public sealed class ProductWiseCouponStrategy : CouponStrategyBase<ProductWiseCo
 
     protected override ProductWiseCouponDetails Deserialize(string json)
     {
-        return JsonSerializer.Deserialize<ProductWiseCouponDetails>(json)
-               ?? throw new InvalidOperationException("Invalid product-wise coupon details.");
+        return CouponDetailsDeserializer.Deserialize<ProductWiseCouponDetails>(json, "Invalid product-wise coupon details.");
     }
 
     private static decimal CalculateRawDiscount(

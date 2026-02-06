@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Monk.Coupons.Api.Application.Services;
 using Monk.Coupons.Api.Application.Strategies;
+using Monk.Coupons.Api.Application.Validation;
 using Monk.Coupons.Api.Domain.Interfaces;
 using Monk.Coupons.Api.Infrastructure.Persistence;
 using Monk.Coupons.Api.Infrastructure.Repositories;
@@ -41,6 +42,10 @@ builder.Services.AddScoped<ICouponStrategy, BxGyCouponStrategy>();
 builder.Services.AddScoped<ICouponStrategyResolver, CouponStrategyResolver>();
 builder.Services.AddScoped<CouponEvaluationService>();
 builder.Services.AddScoped<ApplyCouponService>();
+builder.Services.AddScoped<ICouponValidator, CartWiseCouponValidator>();
+builder.Services.AddScoped<ICouponValidator, ProductWiseCouponValidator>();
+builder.Services.AddScoped<ICouponValidator, BxGyCouponValidator>();
+builder.Services.AddScoped<CouponValidatorResolver>();
 
 var app = builder.Build();
 
