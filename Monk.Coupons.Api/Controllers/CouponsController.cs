@@ -9,6 +9,7 @@ namespace Monk.Coupons.Api.Controllers;
 [Route("[controller]")]
 public sealed class CouponsController(ICouponService couponService) : ControllerBase
 {
+    // Admin
     [HttpPost]
     public async Task<ActionResult<Coupon>> Create([FromBody] CreateCouponRequest request,
         CancellationToken cancellationToken)
@@ -24,13 +25,15 @@ public sealed class CouponsController(ICouponService couponService) : Controller
         return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
+    // Users
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<Coupon>>> GetAll(CancellationToken cancellationToken)
     {
         var coupons = await couponService.GetAllAsync(cancellationToken);
         return Ok(coupons);
     }
-
+    
+    // Users
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<Coupon?>> GetById(Guid id, CancellationToken cancellationToken)
     {
@@ -38,6 +41,7 @@ public sealed class CouponsController(ICouponService couponService) : Controller
         return coupon is null ? NotFound() : Ok(coupon);
     }
     
+    // Admin
     [HttpPut("{id:guid}")]
     public async Task<ActionResult> Update(Guid id, [FromBody] UpdateCouponRequest request, CancellationToken cancellationToken)
     {
@@ -45,6 +49,7 @@ public sealed class CouponsController(ICouponService couponService) : Controller
         return Ok();
     }
     
+    // Admin
     [HttpDelete("{id:guid}")]
     public async Task<ActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {

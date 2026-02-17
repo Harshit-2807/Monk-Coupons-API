@@ -10,6 +10,7 @@ public sealed class CouponApplicationController(
     CouponEvaluationService evaluationService,
     ApplyCouponService applyCouponService) : ControllerBase
 {
+    // Users
     [HttpPost("applicable-coupons")]
     public async Task<ActionResult<IReadOnlyList<ApplicableCouponResponse>>> GetApplicableCoupons(
         [FromBody] ApplicableCouponsRequest request, CancellationToken cancellationToken)
@@ -18,6 +19,7 @@ public sealed class CouponApplicationController(
         return Ok(result);
     }
 
+    // Users
     [HttpPost("apply-coupon/{id:guid}")]
     public async Task<ActionResult<ApplyCouponResponse>> ApplyCoupon(Guid id,
         [FromBody] ApplicableCouponsRequest request, CancellationToken cancellationToken)

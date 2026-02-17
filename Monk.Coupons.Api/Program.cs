@@ -19,6 +19,7 @@ builder.Services
             new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: true));
     });
 
+builder.Services.AddHttpClient();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -35,7 +36,9 @@ builder.Services.AddDbContext<CouponsDbContext>(options =>
 });
 
 builder.Services.AddScoped<ICouponRepository, CouponRepository>();
+builder.Services.AddScoped<NameRepository>();
 builder.Services.AddScoped<ICouponService, CouponService>();
+builder.Services.AddScoped<INameService, NameService>();
 builder.Services.AddScoped<ICouponStrategy, CartWiseCouponStrategy>();
 builder.Services.AddScoped<ICouponStrategy, ProductWiseCouponStrategy>();
 builder.Services.AddScoped<ICouponStrategy, BxGyCouponStrategy>();

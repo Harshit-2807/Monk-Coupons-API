@@ -45,6 +45,20 @@ namespace Monk.Coupons.Api.Migrations
 
                     b.ToTable("Coupons");
                 });
+
+            modelBuilder.Entity("Monk.Coupons.Api.Domain.Entities.NameRecord", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Response")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.HasKey("Name");
+
+                    b.ToTable("Names");
+                });
 #pragma warning restore 612, 618
         }
     }
